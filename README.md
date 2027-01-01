@@ -4,7 +4,6 @@
 [![Tests](https://github.com/edamov/pushok/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/edamov/pushok/actions/workflows/tests.yml)
 [![Latest Version on Packagist][ico-version]][link-packagist]
 [![Total Downloads][ico-downloads]][link-downloads]
-[![Coverage Status](https://coveralls.io/repos/github/edamov/pushok/badge.svg?branch=master)](https://coveralls.io/github/edamov/pushok?branch=master)
 [![Software License][ico-license]](LICENSE.md)
 [![StandWithUkraine](https://raw.githubusercontent.com/vshymanskyy/StandWithUkraine/main/badges/StandWithUkraine.svg)](https://github.com/vshymanskyy/StandWithUkraine/blob/main/docs/README.md)
 
