@@ -110,6 +110,13 @@ foreach ($responses as $response) {
 }
 ```
 
+### Connection errors
+
+`push()` does not throw when a request gets no response from APNs (timeout, broken pipe, refused stream, etc.).
+The response for that notification has status code `0` (`Response::APNS_NO_RESPONSE`),
+and `getErrorReason()` returns the curl error message. You can send such notifications again.
+Note that APNs may already have received a notification that timed out.
+
 Using Certificate (.pem or .p12). Only the initilization differs from JWT code (above). Remember to include the rest of the code by yourself.
 
 ``` php

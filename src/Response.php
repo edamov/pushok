@@ -19,6 +19,7 @@ namespace Pushok;
  */
 class Response implements ApnsResponseInterface
 {
+    const APNS_NO_RESPONSE = 0;
     const APNS_SUCCESS = 200;
     const APNS_BAD_REQUEST = 400;
     const APNS_AUTH_PROVIDER_ERROR = 403;
@@ -35,6 +36,7 @@ class Response implements ApnsResponseInterface
      * @var array
      */
     private static $reasonPhrases = [
+        0 => 'No response from APNs.',
         200 => 'Success.',
         400 => 'Bad request.',
         403 => 'There was an error with the certificate or with the provider authentication token.',
