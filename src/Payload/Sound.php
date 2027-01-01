@@ -143,7 +143,7 @@ class Sound implements \JsonSerializable
     {
         $sound = [];
 
-        if (is_integer($this->critical)) {
+        if (is_int($this->critical)) {
             $sound[self::SOUND_CRITICAL_KEY] = $this->critical;
         }
 
