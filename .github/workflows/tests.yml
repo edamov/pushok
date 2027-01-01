@@ -17,11 +17,11 @@ jobs:
       matrix:
         php: ['8.2', '8.3', '8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           extensions: curl, json, openssl
           coverage: none
       - run: composer install --no-interaction --no-progress
-      - run: vendor/bin/phpunit --display-deprecations
+      - run: vendor/bin/phpunit --no-coverage --display-deprecations
