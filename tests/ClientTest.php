@@ -76,9 +76,6 @@ class ClientTest extends TestCase
         $client = $this->getClient();
 
         $method = (new ReflectionClass($client))->getMethod('prepareHandle');
-        $method->setAccessible(true);
-
-
         $notification = $this->createMock(Notification::class);
 
         $ch = $method->invoke($client, $notification);
