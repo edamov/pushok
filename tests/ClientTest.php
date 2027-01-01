@@ -15,6 +15,8 @@ use PHPUnit\Framework\TestCase;
 use Pushok\AuthProvider\Token;
 use Pushok\Client;
 use Pushok\Notification;
+use Pushok\Payload;
+use Pushok\Response;
 use ReflectionClass;
 
 class ClientTest extends TestCase
@@ -35,6 +37,31 @@ class ClientTest extends TestCase
         $this->assertEquals(4, count($client->getNotifications()));
     }
 
+    public function testConnectionErrorsAreReturnedAsResponses()
+    {
+        // Nothing listens on port 1, so every request fails without a response
+        $client = new Client($this->createMock(Token::class), false, [CURLOPT_PROXY => 'http://127.0.0.1:1']);
+        $client->setNbConcurrentRequests(2);
+
+        $tokens = ['token1', 'token2', 'token3', 'token4', 'token5'];
+        foreach ($tokens as $token) {
+            $client->addNotification(new Notification(Payload::create(), $token));
+        }
+
+        $responses = $client->push();
+
+        $received = [];
+        foreach ($responses as $response) {
+            $received[] = $response->getDeviceToken();
+            $this->assertSame(Response::APNS_NO_RESPONSE, $response->getStatusCode());
+            $this->assertSame('No response from APNs.', $response->getReasonPhrase());
+            $this->assertNotEmpty($response->getErrorReason());
+        }
+
+        $this->assertEqualsCanonicalizing($tokens, $received);
+        $this->assertEmpty($client->getNotifications());
+    }
+
     private function getClient(): Client
     {
         $authProvider = $this->createMock(Token::class);
@@ -49,9 +76,6 @@ class ClientTest extends TestCase
         $client = $this->getClient();
 
         $method = (new ReflectionClass($client))->getMethod('prepareHandle');
-        $method->setAccessible(true);
-
-
         $notification = $this->createMock(Notification::class);
 
         $ch = $method->invoke($client, $notification);

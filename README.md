@@ -1,7 +1,7 @@
 # Pushok
 
 [![PHP >= 8.2](https://img.shields.io/badge/php-%3E%3D%208.2-8892BF.svg?style=flat-square)](https://php.net/)
-[![Build Status][ico-travis]][link-travis]
+[![Tests](https://github.com/edamov/pushok/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/edamov/pushok/actions/workflows/tests.yml)
 [![Latest Version on Packagist][ico-version]][link-packagist]
 [![Total Downloads][ico-downloads]][link-downloads]
 [![Coverage Status](https://coveralls.io/repos/github/edamov/pushok/badge.svg?branch=master)](https://coveralls.io/github/edamov/pushok?branch=master)
@@ -110,6 +110,13 @@ foreach ($responses as $response) {
 }
 ```
 
+### Connection errors
+
+`push()` does not throw when a request gets no response from APNs (timeout, broken pipe, refused stream, etc.).
+The response for that notification has status code `0` (`Response::APNS_NO_RESPONSE`),
+and `getErrorReason()` returns the curl error message. You can send such notifications again.
+Note that APNs may already have received a notification that timed out.
+
 Using Certificate (.pem or .p12). Only the initilization differs from JWT code (above). Remember to include the rest of the code by yourself.
 
 ``` php
@@ -168,13 +175,11 @@ The MIT License (MIT). Please see [License File](LICENSE.md) for more informatio
 
 [ico-version]: https://img.shields.io/packagist/v/edamov/pushok.svg?style=flat-square
 [ico-license]: https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square
-[ico-travis]: https://img.shields.io/travis/edamov/pushok/master.svg?style=flat-square
 [ico-scrutinizer]: https://img.shields.io/scrutinizer/coverage/g/edamov/pushok.svg?style=flat-square
 [ico-code-quality]: https://img.shields.io/scrutinizer/g/edamov/pushok.svg?style=flat-square
 [ico-downloads]: https://img.shields.io/packagist/dt/edamov/pushok.svg?style=flat-square
 
 [link-packagist]: https://packagist.org/packages/edamov/pushok
-[link-travis]: https://travis-ci.org/edamov/pushok
 [link-scrutinizer]: https://scrutinizer-ci.com/g/edamov/pushok/code-structure
 [link-code-quality]: https://scrutinizer-ci.com/g/edamov/pushok
 [link-downloads]: https://packagist.org/packages/edamov/pushok

@@ -121,10 +121,11 @@ class Client
             $execrun = curl_multi_exec($mh, $running);
         } while ($execrun === CURLM_CALL_MULTI_PERFORM);
 
-        // Continue processing while we have active curl handles
-        while ($running > 0 && $execrun === CURLM_OK) {
+        // Continue processing while we have active curl handles.
+        // Results are read at least once: transfers may fail before the first wait.
+        do {
             // Block until data is available
-            $select_fd = curl_multi_select($mh);
+            $select_fd = $running ? curl_multi_select($mh) : 0;
             // If select returns -1 while running, wait 250 microseconds before continuing
             // Using curl_multi_timeout would be better but it isn't available in PHP yet
             // https://php.net/manual/en/function.curl-multi-select.php#115381
@@ -158,7 +159,9 @@ class Client
 
                 $statusCode = curl_getinfo($handle, CURLINFO_HTTP_CODE);
                 if ($statusCode === 0) {
-                    throw new \Exception(curl_error($handle));
+                    // No response from APNs: report it for this notification only
+                    $error = curl_error($handle) ?: curl_strerror($done['result']);
+                    $body = json_encode(['reason' => $error], JSON_INVALID_UTF8_SUBSTITUTE);
                 }
 
                 $responseCollection[] = new Response($statusCode, $headers, (string)$body, $token);
@@ -170,7 +173,7 @@ class Client
                     $running++;
                 }
             }
-        }
+        } while ($running > 0 && $execrun === CURLM_OK);
 
         if ($this->autoCloseConnections) {
             curl_multi_close($mh);
