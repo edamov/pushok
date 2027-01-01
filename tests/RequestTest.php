@@ -59,4 +59,11 @@ class RequestTest extends TestCase
     {
         return new Notification(Payload::create(), '123');
     }
+
+    public function testDeviceTokenIsEncodedInUrl()
+    {
+        $request = new Request(new Notification(Payload::create(), 'ab/../c?d#'), false);
+
+        $this->assertStringEndsWith('/3/device/ab%2F..%2Fc%3Fd%23', $request->getUri());
+    }
 }

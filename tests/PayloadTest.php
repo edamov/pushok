@@ -226,4 +226,43 @@ class PayloadTest extends TestCase
 
          $payload->toJson();
     }
+
+    public function testScalarLookingAlertStaysString()
+    {
+        foreach (['2024', 'true', 'null', '{}'] as $alert) {
+            $json = Payload::create()->setAlert($alert)->toJson();
+
+            $this->assertSame($alert, json_decode($json, true)['aps']['alert']);
+        }
+    }
+
+    public function testInvalidUtf8Throws()
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::create()->setAlert("\xB1")->toJson();
+    }
+
+    public function testNumericTimestampAndStaleDateAreSentAsIntegers()
+    {
+        $json = Payload::create()->setTimestamp(1700000000.5)->setStaleDate('1700000100')->toJson();
+        $aps = json_decode($json, true)['aps'];
+
+        $this->assertSame(1700000000, $aps['timestamp']);
+        $this->assertSame(1700000100, $aps['stale-date']);
+    }
+
+    public function testAddCustomValueRejectsReservedKey()
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::create()->addCustomValue('aps', 'value');
+    }
+
+    public function testGetMissingCustomValueWhenNoneAreSet()
+    {
+        $this->expectException(InvalidPayloadException::class);
+
+        Payload::create()->getCustomValue('key');
+    }
 }

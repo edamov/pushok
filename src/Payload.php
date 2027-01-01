@@ -458,6 +458,10 @@ class Payload implements \JsonSerializable
      */
     public function addCustomValue(string $key, $value): Payload
     {
+        if ($key === self::PAYLOAD_ROOT_KEY) {
+            throw InvalidPayloadException::reservedKey();
+        }
+
         $this->customValues = array_merge_recursive($this->customValues ? $this->customValues : [], [$key => $value]);
 
         return $this;
@@ -473,7 +477,7 @@ class Payload implements \JsonSerializable
      */
     public function getCustomValue($key)
     {
-        if (!array_key_exists($key, $this->customValues)) {
+        if (!array_key_exists($key, $this->customValues ?? [])) {
             throw InvalidPayloadException::notExistingCustomValue($key);
         }
 
@@ -696,10 +700,15 @@ class Payload implements \JsonSerializable
      * Convert Payload to JSON.
      *
      * @return string
+     * @throws InvalidPayloadException
      */
     public function toJson(): string
     {
         $str = json_encode($this, JSON_UNESCAPED_UNICODE);
+
+        if ($str === false) {
+            throw InvalidPayloadException::notEncodable(json_last_error_msg());
+        }
 
         $this->checkPayloadSize($str);
 
@@ -720,7 +729,8 @@ class Payload implements \JsonSerializable
             $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_ALERT_KEY} = $this->alert;
         } elseif (is_string($this->alert)) {
             $json = json_decode($this->alert, true);
-            if ($json) {
+            // Only a JSON object or array: strings like "2024" or "true" must stay strings
+            if (is_array($json) && $json) {
                 $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_ALERT_KEY} = $json;
             } else {
                 $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_ALERT_KEY} = $this->alert;
@@ -773,12 +783,12 @@ class Payload implements \JsonSerializable
             $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_EVENT_KEY} = $this->event;
         }
 
-        if (is_int($this->staleDate)) {
-            $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_STALE_DATE_KEY} = $this->staleDate;
+        if (is_numeric($this->staleDate)) {
+            $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_STALE_DATE_KEY} = (int)$this->staleDate;
         }
 
-        if (is_int($this->timestamp)) {
-            $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_TIMESTAMP_KEY} = $this->timestamp;
+        if (is_numeric($this->timestamp)) {
+            $payload[self::PAYLOAD_ROOT_KEY]->{self::PAYLOAD_TIMESTAMP_KEY} = (int)$this->timestamp;
         }
 
         if (is_numeric($this->relevanceScore)) {

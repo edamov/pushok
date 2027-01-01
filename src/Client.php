@@ -90,10 +90,16 @@ class Client
      * Push notifications to APNs.
      *
      * @return ApnsResponseInterface[]
+     * @throws InvalidPayloadException before anything is sent, if any payload is invalid
      */
     public function push(): array
     {
         $responseCollection = [];
+
+        // Fail before sending anything: an exception midway would lose the responses already received
+        foreach ($this->notifications as $notification) {
+            $notification->getPayload()->toJson();
+        }
 
         if (!$this->curlMultiHandle) {
             $this->curlMultiHandle = curl_multi_init();

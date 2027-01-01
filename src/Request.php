@@ -208,7 +208,7 @@ class Request
      */
     private function getUrlPath(Notification $notification)
     {
-        return str_replace("{token}", $notification->getDeviceToken(), self::APNS_PATH_SCHEMA);
+        return str_replace("{token}", rawurlencode($notification->getDeviceToken()), self::APNS_PATH_SCHEMA);
     }
 
     /**

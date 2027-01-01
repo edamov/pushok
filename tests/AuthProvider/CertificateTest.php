@@ -109,4 +109,9 @@ class CertificateTest extends TestCase
 
         return $request;
     }
+
+    public function testSecretIsOptional()
+    {
+        $this->assertInstanceOf(Certificate::class, Certificate::create(['certificate_path' => 'certificate.pem']));
+    }
 }
