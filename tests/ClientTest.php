@@ -11,6 +11,7 @@
 
 namespace Pushok\Tests;
 
+use Pushok\InvalidPayloadException;
 use PHPUnit\Framework\TestCase;
 use Pushok\AuthProvider\Token;
 use Pushok\Client;
@@ -82,5 +83,22 @@ class ClientTest extends TestCase
 
         $this->assertIsObject($ch);
         $this->assertTrue(curl_errno($ch) === 0);
+    }
+
+    public function testInvalidPayloadThrowsBeforeAnythingIsSent()
+    {
+        $authProvider = $this->createMock(Token::class);
+        $authProvider->expects($this->never())->method('authenticateClient');
+
+        $client = new Client($authProvider);
+        $client->addNotification(new Notification(Payload::create()->setAlert(str_repeat('a', 5000)), 'big'));
+        $client->addNotification(new Notification(Payload::create(), 'ok'));
+
+        try {
+            $client->push();
+            $this->fail('Expected InvalidPayloadException');
+        } catch (InvalidPayloadException $e) {
+            $this->assertCount(2, $client->getNotifications());
+        }
     }
 }

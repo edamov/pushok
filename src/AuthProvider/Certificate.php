@@ -54,7 +54,7 @@ class Certificate implements AuthProviderInterface
     private function __construct(array $options)
     {
         $this->certificatePath   = $options['certificate_path'] ;
-        $this->certificateSecret = $options['certificate_secret'];
+        $this->certificateSecret = $options['certificate_secret'] ?? null;
         $this->appBundleId       = $options['app_bundle_id'] ?? null;
     }
 

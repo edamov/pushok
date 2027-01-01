@@ -24,6 +24,11 @@ class InvalidPayloadException extends Exception
         return new static("Key " . Payload::PAYLOAD_ROOT_KEY . " is reserved and can't be used for custom property.");
     }
 
+    public static function notEncodable(string $error): self
+    {
+        return new static("Payload can't be encoded to JSON: $error");
+    }
+
     public static function notExistingCustomValue(string $key): self
     {
         return new static("Custom value with key '$key' doesn't exist.");
